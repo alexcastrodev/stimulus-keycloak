@@ -1,0 +1,22 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1>Bem-vindo</h1>
+    <p class="subtitle">Faca login para continuar</p>
+
+    <% if flash[:alert] %>
+      <div class="alert alert-error">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <div class="auth-buttons">
+      <%= button_to "Entrar com Keycloak", "/auth/keycloak", method: :post, class: "btn btn-primary", data: { turbo: false } %>
+
+      <div class="divider">
+        <span>ou</span>
+      </div>
+
+      <%= link_to "Criar nova conta", register_path, class: "btn btn-secondary", data: { turbo: false } %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Dashboard</h1>
+    <div class="user-info">
+      <span class="user-name"><%= current_user.display_name %></span>
+      <%= button_to "Sair", logout_path, method: :delete, class: "btn btn-logout", data: { turbo: false } %>
+    </div>
+  </header>
+
+  <% if flash[:notice] %>
+    <div class="alert alert-success">
+      <%= flash[:notice] %>
+    </div>
+  <% end %>
+
+  <main class="dashboard-content">
+    <div class="welcome-card">
+      <h2>Ola, <%= current_user.first_name || current_user.display_name %>!</h2>
+      <p>Voce esta autenticado com sucesso via Keycloak.</p>
+    </div>
+
+    <div class="user-details">
+      <h3>Seus dados</h3>
+      <dl>
+        <dt>Nome</dt>
+        <dd><%= current_user.name || "Nao informado" %></dd>
+
+        <dt>Email</dt>
+        <dd><%= current_user.email || "Nao informado" %></dd>
+
+        <dt>Provider</dt>
+        <dd><%= current_user.provider %></dd>
+
+        <dt>UID</dt>
+        <dd><%= current_user.uid %></dd>
+      </dl>
+    </div>
+  </main>
+</div>
