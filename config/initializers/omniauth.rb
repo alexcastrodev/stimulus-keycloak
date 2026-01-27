@@ -1,8 +1,6 @@
-# URLs para o browser (localhost com HTTPS)
-keycloak_public = ENV.fetch("KEYCLOAK_PUBLIC_URL", "https://localhost:8443")
-# URLs para comunicação interna entre containers
-keycloak_internal = ENV.fetch("KEYCLOAK_INTERNAL_URL", "https://keycloak:8443")
-keycloak_realm = ENV.fetch("KEYCLOAK_REALM", "rails-app")
+keycloak_public = ENV.fetch("KEYCLOAK_PUBLIC_URL", "")
+keycloak_internal = ENV.fetch("KEYCLOAK_INTERNAL_URL", "")
+keycloak_realm = ENV.fetch("KEYCLOAK_REALM", "")
 
 # Desabilitar verificação SSL em desenvolvimento (certificado self-signed)
 if Rails.env.development?
@@ -23,11 +21,11 @@ Rails.application.config.middleware.use OmniAuth::Builder do
     discovery: false,
     client_auth_method: :basic,
     client_options: {
-      identifier: ENV.fetch("KEYCLOAK_CLIENT_ID", "rails-app"),
+      identifier: ENV.fetch("KEYCLOAK_CLIENT_ID", ""),
       secret: ENV.fetch("KEYCLOAK_CLIENT_SECRET", ""),
-      redirect_uri: ENV.fetch("KEYCLOAK_REDIRECT_URI", "http://localhost:3000/auth/keycloak/callback"),
+      redirect_uri: ENV.fetch("KEYCLOAK_REDIRECT_URI", ""),
       scheme: "https",
-      host: "keycloak",
+      host: ENV.fetch("KEYCLOAK_HOSTNAME", ""),
       port: 8443,
       authorization_endpoint: "#{keycloak_public}/realms/#{keycloak_realm}/protocol/openid-connect/auth",
       token_endpoint: "#{keycloak_internal}/realms/#{keycloak_realm}/protocol/openid-connect/token",

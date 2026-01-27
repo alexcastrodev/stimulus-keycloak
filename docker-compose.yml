@@ -37,9 +37,8 @@ services:
       dockerfile: Dockerfile.dev
     volumes:
       - .:/app
-    environment:
-      RAILS_ENV: development
-      KEYCLOAK_CLIENT_SECRET: HMOOrnFCP9MrEollX0K1yUphlOJezXG7
+    env_file:
+      - .env
     depends_on:
       - db
       - keycloak
@@ -53,10 +52,8 @@ services:
       - bundle_cache:/usr/local/bundle
     ports:
       - "3000:3000"
-    environment:
-      RAILS_ENV: development
-      POSTGRES_DB: keycloak_development
-      KEYCLOAK_CLIENT_SECRET: HMOOrnFCP9MrEollX0K1yUphlOJezXG7
+    env_file:
+      - .env
     depends_on:
       - db
       - keycloak

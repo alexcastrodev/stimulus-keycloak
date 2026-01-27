@@ -34,3 +34,4 @@
 /config/*.key
 
 keycloak_data/
+.env

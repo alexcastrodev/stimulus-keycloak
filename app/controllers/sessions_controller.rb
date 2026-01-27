@@ -33,8 +33,8 @@ class SessionsController < ApplicationController
   end
 
   def build_keycloak_logout_url
-    issuer = ENV.fetch("KEYCLOAK_ISSUER", "http://keycloak:8080/realms/rails-app")
-    post_logout_redirect = ENV.fetch("KEYCLOAK_POST_LOGOUT_REDIRECT_URI", "http://keycloak:3000/login")
-    "#{issuer}/protocol/openid-connect/logout?post_logout_redirect_uri=#{CGI.escape(post_logout_redirect)}&client_id=#{ENV.fetch('KEYCLOAK_CLIENT_ID', 'rails-app')}"
+    issuer = ENV.fetch("KEYCLOAK_ISSUER", "")
+    post_logout_redirect = ENV.fetch("KEYCLOAK_POST_LOGOUT_REDIRECT_URI", "")
+    "#{issuer}/protocol/openid-connect/logout?post_logout_redirect_uri=#{CGI.escape(post_logout_redirect)}&client_id=#{ENV.fetch('KEYCLOAK_CLIENT_ID', '')}"
   end
 end

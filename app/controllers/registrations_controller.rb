@@ -9,9 +9,9 @@ class RegistrationsController < ApplicationController
   private
 
   def build_keycloak_register_url
-    issuer = ENV.fetch("KEYCLOAK_ISSUER", "http://keycloak:8080/realms/rails-app")
-    client_id = ENV.fetch("KEYCLOAK_CLIENT_ID", "rails-app")
-    redirect_uri = ENV.fetch("KEYCLOAK_REDIRECT_URI", "http://keycloak:3000/auth/keycloak/callback")
+    issuer = ENV.fetch("KEYCLOAK_ISSUER", "")
+    client_id = ENV.fetch("KEYCLOAK_CLIENT_ID", "")
+    redirect_uri = ENV.fetch("KEYCLOAK_REDIRECT_URI", "")
 
     "#{issuer}/protocol/openid-connect/registrations?client_id=#{client_id}&redirect_uri=#{CGI.escape(redirect_uri)}&response_type=code&scope=openid+email+profile"
   end
