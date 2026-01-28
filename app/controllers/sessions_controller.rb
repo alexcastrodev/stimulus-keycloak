@@ -7,9 +7,11 @@ class SessionsController < ApplicationController
 
   def create
     user = User.find_or_create_from_omniauth(auth_hash)
+    puts ">>> Auth Hash: #{auth_hash.inspect}"
 
     if user.persisted?
       session[:user_id] = user.id
+      store_token_info(auth_hash)
       redirect_to dashboard_path, notice: "Login realizado com sucesso!"
     else
       redirect_to login_path, alert: "Erro ao fazer login. Tente novamente."
@@ -36,5 +38,17 @@ class SessionsController < ApplicationController
     issuer = ENV.fetch("KEYCLOAK_ISSUER", "")
     post_logout_redirect = ENV.fetch("KEYCLOAK_POST_LOGOUT_REDIRECT_URI", "")
     "#{issuer}/protocol/openid-connect/logout?post_logout_redirect_uri=#{CGI.escape(post_logout_redirect)}&client_id=#{ENV.fetch('KEYCLOAK_CLIENT_ID', '')}"
+  end
+
+  def store_token_info(auth)
+    credentials = auth["credentials"]
+    return unless credentials
+
+    session[:token_info] = {
+      access_token: credentials["token"],
+      refresh_token: credentials["refresh_token"],
+      expires_at: Time.now.to_i + credentials["expires_in"],
+      issued_at: Time.now.to_i
+    }
   end
 end

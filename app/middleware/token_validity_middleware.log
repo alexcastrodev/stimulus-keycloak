@@ -1,0 +1,8 @@
+# Debug logs:
+# When fail:
+# [TokenValidityMiddleware] Failed to fetch userinfo: Access Token Invalid or Expired
+# >>> Userinfo fetched in middleware: nil
+
+# When success:
+# [TokenValidityMiddleware] Token refreshed successfully
+# >>> Userinfo fetched in middleware: #<OpenIDConnect::ResponseObject::UserInfo:0x0000ffff65987168 @sub="de917b62-162d-44d6-b343-fc78abab9d89",

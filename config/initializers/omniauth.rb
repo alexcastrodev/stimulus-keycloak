@@ -18,20 +18,17 @@ Rails.application.config.middleware.use OmniAuth::Builder do
     scope: [:openid, :email, :profile],
     response_type: :code,
     issuer: "#{keycloak_public}/realms/#{keycloak_realm}",
-    discovery: false,
-    client_auth_method: :basic,
     client_options: {
       identifier: ENV.fetch("KEYCLOAK_CLIENT_ID", ""),
       secret: ENV.fetch("KEYCLOAK_CLIENT_SECRET", ""),
       redirect_uri: ENV.fetch("KEYCLOAK_REDIRECT_URI", ""),
-      scheme: "https",
       host: ENV.fetch("KEYCLOAK_HOSTNAME", ""),
-      port: 8443,
       authorization_endpoint: "#{keycloak_public}/realms/#{keycloak_realm}/protocol/openid-connect/auth",
+      end_session_endpoint: "#{keycloak_public}/realms/#{keycloak_realm}/protocol/openid-connect/logout",
+      # internal endpoint for token exchange and user info
       token_endpoint: "#{keycloak_internal}/realms/#{keycloak_realm}/protocol/openid-connect/token",
       userinfo_endpoint: "#{keycloak_internal}/realms/#{keycloak_realm}/protocol/openid-connect/userinfo",
       jwks_uri: "#{keycloak_internal}/realms/#{keycloak_realm}/protocol/openid-connect/certs",
-      end_session_endpoint: "#{keycloak_public}/realms/#{keycloak_realm}/protocol/openid-connect/logout"
     }
 end
 

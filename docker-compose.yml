@@ -5,6 +5,8 @@ services:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: keycloak
+    ports:
+      - "5555:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
 

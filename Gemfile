@@ -72,3 +72,4 @@ gem "omniauth", "~> 2.1"
 gem "omniauth-rails_csrf_protection"
 gem "omniauth_openid_connect", "~> 0.8"
 gem "pg"
+gem 'activerecord-session_store'
