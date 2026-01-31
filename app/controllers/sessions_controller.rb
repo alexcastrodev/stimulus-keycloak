@@ -10,6 +10,7 @@ class SessionsController < ApplicationController
     puts ">>> Auth Hash: #{auth_hash.inspect}"
 
     if user.persisted?
+      session[:provider] = auth_hash["provider"]
       session[:user_id] = user.id
       store_token_info(auth_hash)
       redirect_to dashboard_path, notice: "Login realizado com sucesso!"
@@ -35,7 +36,15 @@ class SessionsController < ApplicationController
   end
 
   def build_keycloak_logout_url
-    issuer = ENV.fetch("KEYCLOAK_ISSUER", "")
+    issuer = case session[:provider].to_s
+             when "keycloak"
+               "#{ENV.fetch('KEYCLOAK_PUBLIC_URL', '')}/realms/#{ENV.fetch('KEYCLOAK_REALM', '')}"
+             when "keycloak_alternative"
+               "#{ENV.fetch('KEYCLOAK_PUBLIC_URL', '')}/realms/#{ENV.fetch('KEYCLOAK_ALTERNATIVE_REALM', 'lekito')}"
+             else
+               raise "Unknown provider: #{session[:provider]}"
+             end
+
     post_logout_redirect = ENV.fetch("KEYCLOAK_POST_LOGOUT_REDIRECT_URI", "")
     "#{issuer}/protocol/openid-connect/logout?post_logout_redirect_uri=#{CGI.escape(post_logout_redirect)}&client_id=#{ENV.fetch('KEYCLOAK_CLIENT_ID', '')}"
   end

@@ -13,7 +13,6 @@ class TokenValidityMiddleware
     if session[:token_info]
       token_info = session[:token_info]
       remaining_seconds = (token_info[:expires_at] || 0) - Time.now.to_i
-
       if remaining_seconds <= REFRESH_THRESHOLD_SECONDS && token_info[:refresh_token].present?
         refresh_access_token(session)
       end
@@ -31,7 +30,7 @@ class TokenValidityMiddleware
     token_info = session[:token_info]
     refresh_token = token_info[:refresh_token]
 
-    client = build_oauth_client
+    client = build_oauth_client(session)
     client.refresh_token = refresh_token
 
     new_token = client.access_token!(:refresh_token)
@@ -49,9 +48,9 @@ class TokenValidityMiddleware
     clear_session(session)
   end
 
-  def build_oauth_client
+  def build_oauth_client(session)
+    keycloak_realm = get_current_realm(session)
     keycloak_internal = ENV.fetch("KEYCLOAK_INTERNAL_URL", "")
-    keycloak_realm = ENV.fetch("KEYCLOAK_REALM", "")
     token_endpoint = "#{keycloak_internal}/realms/#{keycloak_realm}/protocol/openid-connect/token"
 
     Rack::OAuth2::Client.new(
@@ -59,6 +58,19 @@ class TokenValidityMiddleware
       secret: ENV.fetch("KEYCLOAK_CLIENT_SECRET", ""),
       token_endpoint: token_endpoint
     )
+  end
+
+  def get_current_realm(session)
+    case session[:provider].to_s
+    when "keycloak"
+      keycloak_realm = ENV.fetch("KEYCLOAK_REALM", "")
+    when "keycloak_alternative"
+      keycloak_realm = ENV.fetch("KEYCLOAK_ALTERNATIVE_REALM", "")
+    else
+      raise "Unknown provider: #{session[:provider]}"
+    end
+
+    keycloak_realm
   end
 
   def clear_session(session)
@@ -79,9 +91,9 @@ class TokenValidityMiddleware
     Rails.logger.error("[TokenValidityMiddleware] Failed to fetch userinfo: #{e.message}")
   end
 
-  def build_openid_client
+  def build_openid_client(session)
     keycloak_internal = ENV.fetch("KEYCLOAK_INTERNAL_URL", "")
-    keycloak_realm = ENV.fetch("KEYCLOAK_REALM", "")
+    keycloak_realm = get_current_realm(session)
     base_url = "#{keycloak_internal}/realms/#{keycloak_realm}/protocol/openid-connect"
 
     OpenIDConnect::Client.new(
